@@ -1,22 +1,28 @@
-## Contexto
+## O que muda
 
-<!-- O que mudou no código e qual a justificativa (técnica e de produto). Qual parte da hipótese de valor isto apoia? -->
+<!-- O que mudou no código e por quê (justificativa técnica e de produto). Qual parte da hipótese de valor isto apoia? -->
 
-## Evidência
+## Como testar
 
-<!-- Prova de validação. Cole a saída ou marque: -->
+<!-- Passo a passo para quem revisa conferir o critério de "pronto" da tarefa. -->
+1. `docker compose up -d --build` e `npm run dev`
+2. Abrir ...
+3. Conferir que ...
+
+## Checklist
+
 - [ ] `npx tsc --noEmit` com 0 erros
 - [ ] `npx eslint src` sem erros
-- [ ] Critério de "pronto" da tarefa testado na tela (descreva como)
-- [ ] Vídeo Loom (2–3 min), quando houver mudança visual: <!-- link -->
+- [ ] Critério de "pronto" da tarefa testado na tela
+- [ ] Commits no padrão Conventional Commits (`feat(escopo): ...`)
+- [ ] Branch própria (nada direto na `main`)
+- [ ] Tarefa do TaskNotes referenciada abaixo e atualizada (`tn done`)
+- [ ] Contratos entre telas, API e banco continuam alinhados (sem fugir do chassi Full-TS sem justificativa)
+- [ ] Vídeo Loom (2–3 min) quando houver mudança visual: <!-- link -->
 
 ## Rastreabilidade
 
 <!-- Issue do GitHub (#NN) e/ou tarefa do TaskNotes (ex.: FEAT-001). -->
-
-## Integridade de contratos
-
-<!-- Os contratos entre telas, API e banco continuam alinhados? Algo fora do chassi Full-TS da Paris? Explique. -->
 
 ## Handoff
 
