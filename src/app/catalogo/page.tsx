@@ -46,6 +46,14 @@ const ehLink = (texto: string) => {
   }
 };
 
+// Revisão da Casiane (CHORE-002): mostrar data e hora de cadastro, como na /projetos.
+const formatarData = (iso: string) =>
+  new Date(iso).toLocaleString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+
 // Busca sem diferenciar maiúsculas nem acentos ("reuniao" encontra "Reunião").
 const normalizar = (texto: string) =>
   texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -91,7 +99,9 @@ export default function CatalogoPage() {
       if (filtroStatus && mvp.status !== filtroStatus) return false;
       if (filtroStack && mvp.stack !== filtroStack) return false;
       const texto = normalizar(`${mvp.nome} ${mvp.o_que_resolve}`);
-      return palavras.every((palavra) => texto.includes(palavra));
+      // Revisão da Casiane (CHORE-002): basta ter QUALQUER uma das palavras buscadas.
+      if (palavras.length === 0) return true;
+      return palavras.some((palavra) => texto.includes(palavra));
     });
   }, [mvps, filtroStatus, filtroStack, busca]);
 
@@ -304,6 +314,7 @@ export default function CatalogoPage() {
                   <th className="py-2 pr-4 font-medium">Stack</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
                   <th className="py-2 pr-4 font-medium">Responsável</th>
+                  <th className="py-2 pr-4 font-medium">Cadastrado em</th>
                   <th className="py-2 font-medium">Código</th>
                 </tr>
               </thead>
@@ -315,6 +326,7 @@ export default function CatalogoPage() {
                     <td className="py-2 pr-4">{mvp.stack}</td>
                     <td className="py-2 pr-4">{mvp.status}</td>
                     <td className="py-2 pr-4">{mvp.responsavel}</td>
+                    <td className="py-2 pr-4 whitespace-nowrap">{formatarData(mvp.criado_em)}</td>
                     <td className="py-2">
                       <a
                         href={mvp.link_codigo}

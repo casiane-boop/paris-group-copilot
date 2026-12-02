@@ -1,11 +1,20 @@
 ---
 uid: feat-002
-status: in-progress
+status: done
 priority: normal
 scheduled: 2026-12-02
+completed: 2026-12-02
 pomodoros: 0
 createdBy: casiane-boop
 firstStartedAt: 2026-12-02T19:53:31.538444Z
+filesTouched:
+- api/app/main.py
+- docs/TaskNotes/Tasks/CHORE-002-revisar-o-que-foi-criado-na-p-gina-catalogo.md
+- docs/TaskNotes/Tasks/DOC-002-escrever-pedido-com-crit-rios-de-aceita-o-para-o-cat-logo-de-mvps.md
+- docs/TaskNotes/Tasks/FEAT-002-construir-a-p-gina-catalogo-cadastro-listagem-filtro-e-busca.md
+- src/app/catalogo/page.tsx
+commits:
+- e99562b
 tags:
 - task
 - feat
@@ -26,4 +35,4 @@ Scaffold gerado pelo Claude Code a partir do pedido da DOC-002.
 - [x] Tela: formulário com os 6 campos obrigatórios
 - [x] Tela: listagem com filtro por status e stack e barra de busca
 - [x] typecheck e lint sem erros
-- [ ] Critério de pronto testado na tela pela Casiane (cadastro, filtro e busca)
+- [x] Critério de pronto testado na tela pela Casiane (cadastro, filtro e busca)
