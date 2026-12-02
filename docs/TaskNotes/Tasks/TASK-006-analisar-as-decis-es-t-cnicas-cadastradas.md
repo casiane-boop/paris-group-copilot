@@ -2,7 +2,7 @@
 uid: task-006
 status: open
 priority: normal
-due: 2026-12-27
+due: 2027-01-21
 scheduled: 2026-12-02
 pomodoros: 0
 createdBy: casiane-boop
@@ -17,7 +17,7 @@ ai:
 
 # Analisar as decisões técnicas cadastradas
 
-Responsável: Tech lead · Prazo: 25 dias (até 27/12/2026)
+Responsável: Tech lead · Prazo: 25 dias depois do cadastro das decisões (até 21/01/2027)
 
 Só tech leads podem marcar uma decisão como Decidida ou Revisada (regra da Casiane, depende do login da FEAT-003).
 

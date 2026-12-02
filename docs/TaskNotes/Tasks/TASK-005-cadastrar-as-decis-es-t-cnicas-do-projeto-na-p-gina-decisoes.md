@@ -2,7 +2,7 @@
 uid: task-005
 status: open
 priority: normal
-due: 2026-12-12
+due: 2026-12-27
 scheduled: 2026-12-02
 pomodoros: 0
 createdBy: casiane-boop
@@ -17,7 +17,9 @@ ai:
 
 # Cadastrar as decisões técnicas do projeto na página /decisoes
 
-Responsável: Desenvolvedores · Prazo: 10 dias (até 12/12/2026)
+Responsável: Desenvolvedores · Prazo: 10 dias depois do login (até 27/12/2026)
+
+Espera o login e as alçadas (FEAT-003, até 17/12) para que só tech leads possam marcar Decidida ou Revisada.
 
 ## Subtasks
 
