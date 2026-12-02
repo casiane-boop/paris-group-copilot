@@ -1,11 +1,23 @@
 ---
 uid: chore-002
-status: in-progress
+status: done
 priority: normal
 scheduled: 2026-12-02
+completed: 2026-12-02
 pomodoros: 0
 createdBy: casiane-boop
 firstStartedAt: 2026-12-02T20:00:31.923685Z
+filesTouched:
+- docs/TaskNotes/Tasks/CHORE-002-revisar-o-que-foi-criado-na-p-gina-catalogo.md
+- docs/TaskNotes/Tasks/CHORE-003-validar-os-dados-do-cat-logo-e-criar-testes-automatizados.md
+- docs/TaskNotes/Tasks/FEAT-002-construir-a-p-gina-catalogo-cadastro-listagem-filtro-e-busca.md
+- docs/TaskNotes/Tasks/FEAT-003-implementar-login-e-edi-o-exclus-o-de-mvps-com-al-ada-de-aprova-o.md
+- docs/TaskNotes/Tasks/TASK-004-cadastrar-os-mvps-reais-no-cat-logo.md
+- src/app/catalogo/page.tsx
+commits:
+- a4b8969
+- 29826d3
+- '9543926'
 tags:
 - task
 - chore
@@ -24,7 +36,7 @@ Revisar o scaffold da FEAT-002: o que aceitar, o que pedir para mudar.
 
 - [x] Conferir cada critério do pedido na tela
 - [x] Registrar o que foi aceito e o que foi rejeitado
-- [ ] Abrir o Pull Request com o modelo da Paris
+- [x] Abrir o Pull Request com o modelo da Paris
 
 ## Notes
 
