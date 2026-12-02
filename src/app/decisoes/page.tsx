@@ -94,7 +94,8 @@ export default function DecisoesPage() {
       });
       if (!resposta.ok) throw new Error();
       const atualizada: Decisao = await resposta.json();
-      setDecisoes((lista) => lista.map((d) => (d.id === id ? atualizada : d)));
+      // Revisão da Casiane (CHORE-004): a decisão ajustada sobe para o topo da lista.
+      setDecisoes((lista) => [atualizada, ...lista.filter((d) => d.id !== id)]);
     } catch {
       setErro("Não foi possível mudar o status.");
     } finally {

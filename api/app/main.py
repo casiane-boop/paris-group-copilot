@@ -337,7 +337,8 @@ def criar_decisao(dados: DecisaoEntrada, db: Session = Depends(get_db)):
 
 @app.get("/decisoes", response_model=list[DecisaoSaida], tags=["decisoes"])
 def listar_decisoes(db: Session = Depends(get_db)):
-    return db.query(DecisaoDB).order_by(DecisaoDB.criado_em.desc(), DecisaoDB.id.desc()).all()
+    # Revisão da Casiane (CHORE-004): as decisões ajustadas por último aparecem primeiro.
+    return db.query(DecisaoDB).order_by(DecisaoDB.atualizado_em.desc(), DecisaoDB.id.desc()).all()
 
 
 @app.patch("/decisoes/{decisao_id}", response_model=DecisaoSaida, tags=["decisoes"])
