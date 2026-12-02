@@ -1,11 +1,23 @@
 ---
 uid: chore-004
-status: in-progress
+status: done
 priority: normal
 scheduled: 2026-12-02
+completed: 2026-12-02
 pomodoros: 0
 createdBy: casiane-boop
 firstStartedAt: 2026-12-02T20:22:35.239062Z
+filesTouched:
+- api/app/main.py
+- docs/TaskNotes/Tasks/CHORE-004-revisar-o-que-foi-criado-na-p-gina-decisoes.md
+- docs/TaskNotes/Tasks/FEAT-003-implementar-login-e-edi-o-exclus-o-de-mvps-com-al-ada-de-aprova-o.md
+- docs/TaskNotes/Tasks/FEAT-004-construir-a-p-gina-decisoes-cadastro-listagem-e-mudan-a-de-status.md
+- docs/TaskNotes/Tasks/TASK-005-cadastrar-as-decis-es-t-cnicas-do-projeto-na-p-gina-decisoes.md
+- docs/TaskNotes/Tasks/TASK-006-analisar-as-decis-es-t-cnicas-cadastradas.md
+- src/app/decisoes/page.tsx
+commits:
+- 86f9fc5
+- 58a78fb
 tags:
 - task
 - chore
@@ -24,7 +36,7 @@ Revisar o scaffold da FEAT-004: o que aceitar, o que pedir para mudar.
 
 - [x] Conferir cada critério do pedido na tela
 - [x] Registrar o que foi aceito e o que foi rejeitado
-- [ ] Abrir o Pull Request com o modelo da Paris
+- [x] Abrir o Pull Request com o modelo da Paris
 
 ## Notes
 
