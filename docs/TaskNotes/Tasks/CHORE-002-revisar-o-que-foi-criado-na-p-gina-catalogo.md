@@ -25,3 +25,13 @@ Revisar o scaffold da FEAT-002: o que aceitar, o que pedir para mudar.
 - [x] Conferir cada critério do pedido na tela
 - [x] Registrar o que foi aceito e o que foi rejeitado
 - [ ] Abrir o Pull Request com o modelo da Paris
+
+## Notes
+
+Revisão da Casiane do scaffold da FEAT-002 (02/12/2026):
+
+- **Testado na tela:** 2 MVPs cadastrados (MVP Teste 1 e MVP Teste 2); filtro por status/stack e busca funcionaram.
+- **Aceito:** busca sem diferenciar maiúsculas nem acentos — "na digitação rápida isso ajuda o usuário a buscar independente da ortografia estar correta ou não".
+- **Rejeitado → mudado:** busca exigindo todas as palavras. Agora basta qualquer uma — "se forem exatas e não soubermos quais são, a busca se torna mais difícil para o usuário".
+- **Rejeitado → mudado:** data de cadastro fora da tabela. Agora há a coluna "Cadastrado em" com data e hora.
+- **Aceito sem outras mudanças:** formulário, validações (nome, link, campos obrigatórios), listas de status e stack, filtros e listagem.
