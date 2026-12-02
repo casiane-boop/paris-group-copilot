@@ -13,6 +13,9 @@
 
 - [ ] `npx tsc --noEmit` com 0 erros
 - [ ] `npx eslint src` sem erros
+- [ ] Testes passando (quando houver testes para a parte alterada)
+- [ ] Nenhum segredo no código (senhas, tokens, chaves de API, arquivos `.env`)
+- [ ] README atualizado, quando a mudança altera como rodar, usar ou contribuir
 - [ ] Critério de "pronto" da tarefa testado na tela
 - [ ] Commits no padrão Conventional Commits (`feat(escopo): ...`)
 - [ ] Branch própria (nada direto na `main`)
