@@ -35,3 +35,6 @@ Handoff para investidores (valor, decisões tomadas, bloqueios com dono e prazo)
 - [x] Atualizar o README com as páginas novas
 - [x] Abrir o PR com a descrição no modelo do repositório
 - [x] Gravar a demo no Loom (até 3 min) e colocar o link na nota e no PR
+- [x] Preencher as páginas /projeto e /hipotese para a demo
+- [x] Regravar a demo com a página de Hipótese e o que mudou no código (2:47)
+- [x] Reabrir o PR com gh pr create --title/--body e linkar o PR na nota da sprint

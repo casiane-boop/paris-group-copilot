@@ -26,7 +26,7 @@ Três telas prontas e testadas:
 - **Catálogo de MVPs:** cada MVP com nome, o que resolve, link do código, responsável, status e tecnologia, com busca e filtros.
 - **Decisões Técnicas:** acompanhamento de cada decisão até ser revisada.
 
-🎥 **Demo (3 min):** [https://www.loom.com/share/4ab0a341e8df4a71bcdb5305513f77b3](https://www.loom.com/share/4ab0a341e8df4a71bcdb5305513f77b3)
+🎥 **Demo (3 min):** [https://www.loom.com/share/486c9850a2bc40a0abdf8f17e3821acf](https://www.loom.com/share/486c9850a2bc40a0abdf8f17e3821acf)
 
 ## Decisões tomadas nesta sprint
 
