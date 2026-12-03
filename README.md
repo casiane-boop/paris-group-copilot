@@ -15,6 +15,8 @@ Copiloto de venture studio para discovery e execução de MVPs com IA.
 | Parte | Onde | Endereço local |
 |---|---|---|
 | Telas (Next.js + TypeScript) | `src/app/` | http://localhost:3000 |
+| Visão geral do produto (links para todas as páginas) | `src/app/projeto/` | http://localhost:3000/projeto |
+| Hipótese de valor e como medir | `src/app/hipotese/` | http://localhost:3000/hipotese |
 | Projetos: cadastro + listagem | `src/app/projetos/` | http://localhost:3000/projetos |
 | Catálogo de MVPs: cadastro, busca e filtros | `src/app/catalogo/` | http://localhost:3000/catalogo |
 | Decisões Técnicas: status e última mudança | `src/app/decisoes/` | http://localhost:3000/decisoes |
