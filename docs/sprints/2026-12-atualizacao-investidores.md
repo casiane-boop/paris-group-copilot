@@ -1,6 +1,10 @@
 # Atualização da sprint — Paris Group Copilot
 
-> Atualização assíncrona para investidores e stakeholders (03/12/2026). Detalhes técnicos para quem for revisar o código: PRs #1, #2 e #3 no GitHub.
+> Atualização assíncrona para investidores e stakeholders (03/12/2026).
+>
+> - 🎥 Demo (2:47): https://www.loom.com/share/486c9850a2bc40a0abdf8f17e3821acf
+> - Pull Request desta atualização: https://github.com/casiane-boop/paris-group-copilot/pull/5
+> - Entregas da sprint (detalhes técnicos para quem for revisar o código): PRs [#1](https://github.com/casiane-boop/paris-group-copilot/pull/1), [#2](https://github.com/casiane-boop/paris-group-copilot/pull/2) e [#3](https://github.com/casiane-boop/paris-group-copilot/pull/3)
 
 ## O que é o Copilot
 
