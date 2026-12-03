@@ -1,11 +1,18 @@
 ---
 uid: doc-004
-status: in-progress
+status: done
 priority: normal
 scheduled: 2026-12-03
+completed: 2026-12-03
 pomodoros: 0
 createdBy: casiane-boop
 firstStartedAt: 2026-12-03T11:52:49.494304Z
+filesTouched:
+- README.md
+- docs/TaskNotes/Tasks/DOC-004-atualiza-o-ass-ncrona-da-sprint-para-investidores.md
+- docs/sprints/2026-12-atualizacao-investidores.md
+commits:
+- 67bf4fb
 tags:
 - task
 - doc
@@ -27,4 +34,4 @@ Handoff para investidores (valor, decisões tomadas, bloqueios com dono e prazo)
 - [x] Escrever a nota da sprint em linguagem de negócio (docs/sprints/2026-12-atualizacao-investidores.md)
 - [x] Atualizar o README com as páginas novas
 - [x] Abrir o PR com a descrição no modelo do repositório
-- [ ] Gravar a demo no Loom (até 3 min) e colocar o link na nota e no PR
+- [x] Gravar a demo no Loom (até 3 min) e colocar o link na nota e no PR
