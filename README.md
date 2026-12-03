@@ -8,6 +8,7 @@ Copiloto de venture studio para discovery e execução de MVPs com IA.
 
 - [Enquadramento do problema e hipótese de valor](docs/enquadramento.md)
 - [Arquitetura e justificativa da stack](docs/arquitetura.md)
+- [Atualização da sprint para investidores (dez/2026)](docs/sprints/2026-12-atualizacao-investidores.md)
 
 ## O que já existe
 
@@ -15,6 +16,8 @@ Copiloto de venture studio para discovery e execução de MVPs com IA.
 |---|---|---|
 | Telas (Next.js + TypeScript) | `src/app/` | http://localhost:3000 |
 | Projetos: cadastro + listagem | `src/app/projetos/` | http://localhost:3000/projetos |
+| Catálogo de MVPs: cadastro, busca e filtros | `src/app/catalogo/` | http://localhost:3000/catalogo |
+| Decisões Técnicas: status e última mudança | `src/app/decisoes/` | http://localhost:3000/decisoes |
 | API (FastAPI + Python) | `api/` | http://localhost:8000/docs |
 | Banco de dados (PostgreSQL) | `docker-compose.yml` | porta 5432 |
 | Tarefas (TaskNotes `tn`) | `docs/TaskNotes/Tasks/` | `tn list` |
