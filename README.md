@@ -29,10 +29,37 @@ Copiloto de venture studio para discovery e execução de MVPs com IA.
 Pré-requisitos: Node.js 22+, Docker e (opcional) o `tn` da Paris (`brew install parisgroup-ai/tap/tn`).
 
 ```bash
-docker compose up -d --build   # banco (5432) + API (8000)
+cp .env.local.example .env.local   # 1ª vez: preencha DATABASE_URL (veja o docker-compose.yml)
+docker compose up -d --build       # banco (5432) + API (8000)
 npm install
-npm run dev                    # telas (3000)
+npm run dev                        # telas (3000)
 ```
+
+### Variáveis de ambiente
+
+| Arquivo | Para quê | Vai para o Git? |
+|---|---|---|
+| `.env.local.example` | Molde de desenvolvimento | Sim (sem segredos) |
+| `.env.local` | Valores reais da sua máquina | **Não** (`.gitignore`) |
+| `.env.production.example` | Molde de produção: `NEXT_PUBLIC_API_URL`, `DATABASE_URL`, `REDIS_URL` | Sim (sem valores) |
+
+`src/lib/config.ts` valida as variáveis antes do primeiro render: **em produção, o app para** com uma mensagem clara se faltar alguma obrigatória (inclusive `REDIS_URL`, ainda não usado, reservado para o login); em desenvolvimento, usa valores padrão e avisa no terminal.
+
+### Contrato com a API (OpenAPI)
+
+A tela usa tipos **gerados** a partir do `openapi.json` do FastAPI (`src/lib/api/schema.d.ts` — não edite à mão). Depois de mudar a API, com ela rodando:
+
+```bash
+npm run gen:api                    # regenera os tipos; o typecheck aponta o que quebrou na tela
+```
+
+### Estrutura
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/app/` | Rotas (App Router do Next.js 16) |
+| `src/components/` | Componentes reutilizáveis (`ProjectCard`, `ProjectList`) e `layouts/AppLayout` (cabeçalho + menu, aplicado a todas as páginas) |
+| `src/lib/` | Cliente tipado da API (`api/`), configuração (`config.ts`) e utilitários |
 
 Verificações antes de abrir um PR:
 
