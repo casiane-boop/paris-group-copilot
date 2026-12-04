@@ -1,5 +1,7 @@
 # Paris Group Copilot
 
+[![CI](https://github.com/casiane-boop/paris-group-copilot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/casiane-boop/paris-group-copilot/actions/workflows/ci.yml)
+
 Copiloto de venture studio para discovery e execução de MVPs com IA.
 
 **Hipótese de valor:** se o app oferecer o que já existe de MVPs anteriores, os desenvolvedores do studio reduzem as horas técnicas de cada MVP em 30% (de ~200 para ~140 horas). Detalhes em [docs/enquadramento.md](docs/enquadramento.md).
