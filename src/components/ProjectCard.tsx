@@ -1,5 +1,5 @@
 import { formatarData } from "@/lib/formatarData";
-import type { StatusProjeto } from "@/lib/api/client";
+import type { StatusProjeto } from "@/lib/api/trpc";
 
 // Campos escolhidos pela Casiane: nome, responsável, status e data de criação.
 export interface ProjectCardProps {

@@ -13,7 +13,9 @@ export interface NavLinkProps {
 // Decisão da Casiane (Módulo 3): destacar no menu a página atual.
 export function NavLink({ href, rotulo, tambemAtivoEm = [] }: NavLinkProps) {
   const caminho = usePathname();
-  const ativo = caminho === href || tambemAtivoEm.includes(caminho);
+  // Subpáginas também contam: /projects/3 destaca "Projetos".
+  const ativo =
+    caminho === href || tambemAtivoEm.includes(caminho) || (href !== "/" && caminho.startsWith(`${href}/`));
   return (
     <Link
       href={href}

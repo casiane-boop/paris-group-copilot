@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppLayout } from "@/components/layouts/AppLayout";
 // Valida as variáveis de ambiente antes do primeiro render (para em produção se faltar algo).
-import "@/lib/config";
+import "@/server/config";
 import "./globals.css";
 
 const geistSans = Geist({

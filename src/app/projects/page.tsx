@@ -2,18 +2,16 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { ProjectList } from "@/components/ProjectList";
-import { api, type Projeto, type StatusProjeto } from "@/lib/api/client";
+import { trpc, type Projeto, type StatusProjeto } from "@/lib/api/trpc";
 
-// As opções vêm do contrato: se a API mudar a lista de status, o typecheck avisa aqui.
+// As opções vêm do contrato tRPC: se o router mudar a lista de status, o typecheck avisa aqui.
 const STATUS_OPCOES = ["Descoberta", "MVP", "Em teste", "Concluído"] as const satisfies readonly StatusProjeto[];
 
 // Revisão da Casiane (CHORE-001): o nome precisa ter pelo menos uma letra ou número.
 const temLetraOuNumero = (texto: string) => /[\p{L}\p{N}]/u.test(texto);
 
-async function buscarProjetos(): Promise<Projeto[]> {
-  const { data, error } = await api.GET("/projetos");
-  if (error || !data) throw new Error();
-  return data;
+function buscarProjetos(): Promise<Projeto[]> {
+  return trpc.projetos.listar.query();
 }
 
 export default function ProjetosPage() {
@@ -51,10 +49,7 @@ export default function ProjetosPage() {
     }
     setSalvando(true);
     try {
-      const { error } = await api.POST("/projetos", {
-        body: { nome: nome.trim(), responsavel: responsavel.trim(), status },
-      });
-      if (error) throw new Error();
+      await trpc.projetos.criar.mutate({ nome: nome.trim(), responsavel: responsavel.trim(), status });
       setNome("");
       setResponsavel("");
       setStatus("");
@@ -70,7 +65,7 @@ export default function ProjetosPage() {
     "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
+    <>
       <h1 className="text-2xl font-semibold">Projetos</h1>
       <p className="mt-1 text-sm text-zinc-500">Cadastre e acompanhe os projetos do Paris Group Copilot.</p>
 
@@ -132,6 +127,6 @@ export default function ProjetosPage() {
           <ProjectList projetos={projetos} />
         </div>
       </section>
-    </main>
+    </>
   );
 }

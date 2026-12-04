@@ -1,12 +1,12 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { NavLink, type NavLinkProps } from "./NavLink";
 
 // Decisão da Casiane (Módulo 3): todas as páginas no menu, nome do produto à esquerda.
 const MENU: readonly NavLinkProps[] = [
   { href: "/", rotulo: "Visão geral", tambemAtivoEm: ["/projeto"] },
   { href: "/hipotese", rotulo: "Hipótese" },
-  { href: "/projetos", rotulo: "Projetos" },
+  { href: "/projects", rotulo: "Projetos" },
   { href: "/catalogo", rotulo: "Catálogo de MVPs" },
   { href: "/decisoes", rotulo: "Decisões Técnicas" },
 ];
@@ -28,7 +28,17 @@ export function AppLayout({ children }: AppLayoutProps) {
             <ul className="flex gap-5 text-sm">
               {MENU.map((item) => (
                 <li key={item.href}>
-                  <NavLink {...item} />
+                  {/* O destaque depende do endereço atual, que só existe no navegador: enquanto isso,
+                      o link aparece sem destaque (Suspense), e o resto da página não espera. */}
+                  <Suspense
+                    fallback={
+                      <Link href={item.href} className="whitespace-nowrap border-b-2 border-transparent pb-1 text-zinc-500">
+                        {item.rotulo}
+                      </Link>
+                    }
+                  >
+                    <NavLink {...item} />
+                  </Suspense>
                 </li>
               ))}
             </ul>

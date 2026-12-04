@@ -1,12 +1,17 @@
 // Configuração do Copilot lida das variáveis de ambiente, validada ANTES do primeiro render
 // (este módulo é importado pelo layout raiz, então roda quando o servidor carrega a aplicação).
 //
+// "server-only": se algum componente do navegador tentar importar este arquivo, o build falha.
+// Assim DATABASE_URL e REDIS_URL nunca vão parar no código que o usuário baixa.
+//
 // Por que parar em produção? Nas palavras da Casiane: se o app seguisse em produção com um
 // endereço padrão (ex.: localhost), "tudo que fosse feito seria perdido, já que estava em um
 // endereço incorreto. Neste caso, é melhor parar para evitar esse tipo de situação."
 //
 // Em desenvolvimento: usa valores padrão e só avisa no terminal.
-// ATENÇÃO: contém variáveis do servidor (banco, Redis). Importe só em código de servidor.
+// NODE_ENV indefinido conta como "fora de produção" (só avisa, não para).
+
+import "server-only";
 
 const VALORES_PADRAO_DESENVOLVIMENTO = {
   NEXT_PUBLIC_API_URL: "http://localhost:8000",

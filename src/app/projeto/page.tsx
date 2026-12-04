@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const PAGINAS = [
   { href: "/hipotese", titulo: "Hipótese de Valor", descricao: "A aposta do produto e como vamos medir." },
-  { href: "/projetos", titulo: "Projetos", descricao: "Cadastro dos projetos em andamento." },
+  { href: "/projects", titulo: "Projetos", descricao: "Cadastro dos projetos em andamento." },
   { href: "/catalogo", titulo: "Catálogo de MVPs", descricao: "MVPs já existentes, com busca e filtros, para reaproveitar." },
   { href: "/decisoes", titulo: "Decisões Técnicas", descricao: "Cada decisão do projeto acompanhada até ser revisada." },
 ];
