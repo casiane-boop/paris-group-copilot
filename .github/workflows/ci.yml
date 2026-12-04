@@ -1,0 +1,53 @@
+# Inspetor de qualidade do Copilot (Módulo 3, Lição 4).
+# Decisão da Casiane: em todo PR contra a main, rodar lint + typecheck + build.
+# A main é protegida: só entra código por PR e com este check verde.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Se chegar um commit novo no mesmo PR, cancela a verificação antiga.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-typecheck-build:
+    name: Lint, typecheck e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Preparar o Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências (versões exatas do package-lock)
+        run: npm ci
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Typecheck (TypeScript)
+        run: npm run typecheck
+
+      - name: Build de produção (next build)
+        run: npm run build
+        env:
+          # Decisão da Casiane: VALORES DE TESTE DO CI, NÃO SÃO REAIS.
+          # O build só confere se o código monta; não conecta ao banco nem ao Redis.
+          # A trava de src/server/config.ts continua ligada: ela confere que as 3 existem.
+          # Os valores reais de produção ficam no painel do servidor, nunca aqui.
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          REDIS_URL: redis://localhost:6379
