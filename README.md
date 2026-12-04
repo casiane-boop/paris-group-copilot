@@ -64,12 +64,17 @@ npm run gen:api                    # regenera os tipos da API; o typecheck apont
 | `src/server/` | Só servidor: configuração validada (`config.ts`) e routers tRPC (`routers/`) |
 | `src/lib/` | Cliente tRPC das telas (`api/trpc.ts`), tipos gerados da API (`api/schema.d.ts`) e utilitários |
 
-Verificações antes de abrir um PR:
+Verificações antes de abrir um PR (as mesmas que o CI roda):
 
 ```bash
-npx tsc --noEmit               # typecheck
-npx eslint src                 # lint
+npm run lint                   # lint (ESLint)
+npm run typecheck              # typecheck (TypeScript)
+npm run build                  # build de produção (precisa das 3 variáveis)
 ```
+
+### CI e proteção da `main`
+
+Todo PR contra a `main` roda o workflow **CI** (`.github/workflows/ci.yml`): lint, typecheck e build. A `main` é protegida: só entra código **por PR** e com o check **"Lint, typecheck e build"** verde. No build do CI, as variáveis são **valores de teste** (não são reais); os valores de produção ficam no painel do servidor.
 
 ## Como contribuir
 
