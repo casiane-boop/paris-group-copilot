@@ -1,0 +1,12 @@
+tasks_dir    = "docs/TaskNotes/Tasks"
+sprint_file  = "memory-bank/sprint.md"
+context_file = "memory-bank/activeContext.md"
+archive_dir  = "docs/TaskNotes/Tasks/archive"
+
+[defaults]
+task_type     = "TASK"
+priority      = "normal"
+required_tags = ["task"]
+
+[id]
+padding = 3

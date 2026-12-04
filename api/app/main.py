@@ -8,11 +8,13 @@ O contrato OpenAPI é gerado automaticamente pelo FastAPI em /docs e /openapi.js
 """
 
 import os
+import re
 from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import DateTime, ForeignKey, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
@@ -40,8 +42,8 @@ class ProjetoDB(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     nome: Mapped[str] = mapped_column(String(120))
-    cliente: Mapped[str] = mapped_column(String(120))
-    descricao: Mapped[str] = mapped_column(Text, default="")
+    responsavel: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(20))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
 
 
@@ -61,13 +63,31 @@ class HipoteseDB(Base):
 # ---------- Contrato (schemas de request/response) ----------
 
 
-class ProjetoEntrada(BaseModel):
+StatusProjeto = Literal["Descoberta", "MVP", "Em teste", "Concluído"]
+
+
+class ProjetoBase(BaseModel):
+    """Os 4 campos do pedido (DOC-001): a data de criação é preenchida automaticamente."""
+
     nome: str = Field(..., min_length=1, max_length=120, examples=["Copilot — Cliente Acme"])
-    cliente: str = Field(..., min_length=1, max_length=120, examples=["Acme"])
-    descricao: str = Field("", examples=["MVP de portal de atendimento"])
+    responsavel: str = Field(..., min_length=1, max_length=120, examples=["Casiane"])
+    status: StatusProjeto = Field(..., examples=["Descoberta"])
 
 
-class ProjetoSaida(ProjetoEntrada):
+class ProjetoEntrada(ProjetoBase):
+    """Regras de cadastro: valem só para projetos novos, não para a listagem."""
+
+    @field_validator("nome")
+    @classmethod
+    def nome_com_letra_ou_numero(cls, valor: str) -> str:
+        # Revisão da Casiane (CHORE-001): nome só com caracteres especiais (ex.: ".") não é válido.
+        valor = valor.strip()
+        if not re.search(r"[^\W_]", valor):
+            raise ValueError("O nome do projeto precisa ter pelo menos uma letra ou número.")
+        return valor
+
+
+class ProjetoSaida(ProjetoBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -99,6 +119,14 @@ app = FastAPI(
     title="Paris Group Copilot API",
     version="0.1.0",
     description="Backend do Paris Group Copilot: projetos (MVPs) e suas hipóteses de valor.",
+)
+
+# As telas (Next.js) rodam em outra porta e chamam a API pelo navegador.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(","),
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 
@@ -134,7 +162,7 @@ def criar_projeto(dados: ProjetoEntrada, db: Session = Depends(get_db)):
 
 @app.get("/projetos", response_model=list[ProjetoSaida], tags=["projetos"])
 def listar_projetos(db: Session = Depends(get_db)):
-    return db.query(ProjetoDB).order_by(ProjetoDB.id).all()
+    return db.query(ProjetoDB).order_by(ProjetoDB.criado_em.desc(), ProjetoDB.id.desc()).all()
 
 
 @app.get("/projetos/{projeto_id}", response_model=ProjetoSaida, tags=["projetos"])

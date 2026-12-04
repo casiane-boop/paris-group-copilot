@@ -2,45 +2,46 @@
 
 Copiloto de venture studio para discovery e execução de MVPs com IA.
 
+**Hipótese de valor:** se o app oferecer o que já existe de MVPs anteriores, os desenvolvedores do studio reduzem as horas técnicas de cada MVP em 30% (de ~200 para ~140 horas). Detalhes em [docs/enquadramento.md](docs/enquadramento.md).
+
 ## Documentação do produto
 
 - [Enquadramento do problema e hipótese de valor](docs/enquadramento.md)
+- [Arquitetura e justificativa da stack](docs/arquitetura.md)
 
----
+## O que já existe
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+| Parte | Onde | Endereço local |
+|---|---|---|
+| Telas (Next.js + TypeScript) | `src/app/` | http://localhost:3000 |
+| Projetos: cadastro + listagem | `src/app/projetos/` | http://localhost:3000/projetos |
+| API (FastAPI + Python) | `api/` | http://localhost:8000/docs |
+| Banco de dados (PostgreSQL) | `docker-compose.yml` | porta 5432 |
+| Tarefas (TaskNotes `tn`) | `docs/TaskNotes/Tasks/` | `tn list` |
 
-## Getting Started
+## Como rodar
 
-First, run the development server:
+Pré-requisitos: Node.js 22+, Docker e (opcional) o `tn` da Paris (`brew install parisgroup-ai/tap/tn`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up -d --build   # banco (5432) + API (8000)
+npm install
+npm run dev                    # telas (3000)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Verificações antes de abrir um PR:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx tsc --noEmit               # typecheck
+npx eslint src                 # lint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Como contribuir
 
-## Learn More
+Este repositório segue o fluxo da Paris Group: **nada direto na `main`** (modo `pr` em `.pgdk/workflow.json`).
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Registre a tarefa no `tn` (`tn new "..."`, `tn start <ID>`).
+2. Crie uma branch: `feat/...`, `fix/...` ou `chore/...`.
+3. Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/): `feat(escopo): descrição`.
+4. Abra o PR com `gh pr create` — o modelo em `.github/pull_request_template.md` é preenchido automaticamente.
+5. Feche a tarefa (`tn done <ID>`) e registre o handoff na descrição do PR.
