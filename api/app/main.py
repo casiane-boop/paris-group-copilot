@@ -1,8 +1,9 @@
 """API do Paris Group Copilot.
 
-Duas entidades do produto:
+Entidades do produto:
 - Projeto: um MVP que o studio está construindo para um cliente.
 - Hipotese: a hipótese de valor (Se / então / porque + métrica) de um projeto.
+- Mvp: um MVP já existente na empresa, cadastrado no catálogo para ser reaproveitado.
 
 O contrato OpenAPI é gerado automaticamente pelo FastAPI em /docs e /openapi.json.
 """
@@ -60,7 +61,27 @@ class HipoteseDB(Base):
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
 
 
+class MvpDB(Base):
+    __tablename__ = "mvps"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nome: Mapped[str] = mapped_column(String(120))
+    o_que_resolve: Mapped[str] = mapped_column(Text)
+    link_codigo: Mapped[str] = mapped_column(String(500))
+    responsavel: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(40))
+    stack: Mapped[str] = mapped_column(String(60))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+
+
 # ---------- Contrato (schemas de request/response) ----------
+
+
+def exigir_letra_ou_numero(valor: str, mensagem: str) -> str:
+    valor = valor.strip()
+    if not re.search(r"[^\W_]", valor):
+        raise ValueError(mensagem)
+    return valor
 
 
 StatusProjeto = Literal["Descoberta", "MVP", "Em teste", "Concluído"]
@@ -81,10 +102,7 @@ class ProjetoEntrada(ProjetoBase):
     @classmethod
     def nome_com_letra_ou_numero(cls, valor: str) -> str:
         # Revisão da Casiane (CHORE-001): nome só com caracteres especiais (ex.: ".") não é válido.
-        valor = valor.strip()
-        if not re.search(r"[^\W_]", valor):
-            raise ValueError("O nome do projeto precisa ter pelo menos uma letra ou número.")
-        return valor
+        return exigir_letra_ou_numero(valor, "O nome do projeto precisa ter pelo menos uma letra ou número.")
 
 
 class ProjetoSaida(ProjetoBase):
@@ -113,12 +131,63 @@ class HipoteseSaida(HipoteseEntrada):
     criado_em: datetime
 
 
+StatusMvp = Literal["Em uso", "Pausado", "Descontinuado", "Precisa de ajustes", "Pronto para reaproveitar"]
+StackMvp = Literal[
+    "Next.js + tRPC (chassi Full-TS)",
+    "Next.js + FastAPI (Python)",
+    "Remix",
+    "React Native / Expo",
+    "Outra",
+]
+
+
+class MvpBase(BaseModel):
+    """Campos do catálogo (DOC-002): todos obrigatórios; a data de cadastro é automática."""
+
+    nome: str = Field(..., min_length=1, max_length=120, examples=["Agenda Fênix"])
+    o_que_resolve: str = Field(..., min_length=1, max_length=2000, examples=["Confirma consultas pelo WhatsApp"])
+    link_codigo: str = Field(..., max_length=500, examples=["https://github.com/parisgroup-ai/agenda-fenix"])
+    responsavel: str = Field(..., min_length=1, max_length=120, examples=["Casiane"])
+    status: StatusMvp = Field(..., examples=["Pronto para reaproveitar"])
+    stack: StackMvp = Field(..., examples=["Next.js + tRPC (chassi Full-TS)"])
+
+
+class MvpEntrada(MvpBase):
+    @field_validator("nome")
+    @classmethod
+    def nome_com_letra_ou_numero(cls, valor: str) -> str:
+        return exigir_letra_ou_numero(valor, "O nome do MVP precisa ter pelo menos uma letra ou número.")
+
+    @field_validator("o_que_resolve", "responsavel")
+    @classmethod
+    def sem_texto_vazio(cls, valor: str) -> str:
+        valor = valor.strip()
+        if not valor:
+            raise ValueError("Campo obrigatório.")
+        return valor
+
+    @field_validator("link_codigo")
+    @classmethod
+    def link_valido(cls, valor: str) -> str:
+        valor = valor.strip()
+        if not re.fullmatch(r"https?://[^\s/$.?#][^\s]*\.[^\s]+", valor):
+            raise ValueError("Onde o código está salvo precisa ser um link começando com http:// ou https://.")
+        return valor
+
+
+class MvpSaida(MvpBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    criado_em: datetime
+
+
 # ---------- App ----------
 
 app = FastAPI(
     title="Paris Group Copilot API",
     version="0.1.0",
-    description="Backend do Paris Group Copilot: projetos (MVPs) e suas hipóteses de valor.",
+    description="Backend do Paris Group Copilot: projetos, hipóteses de valor e catálogo de MVPs reaproveitáveis.",
 )
 
 # As telas (Next.js) rodam em outra porta e chamam a API pelo navegador.
@@ -190,3 +259,17 @@ def listar_hipoteses(projeto_id: int, db: Session = Depends(get_db)):
     return (
         db.query(HipoteseDB).filter(HipoteseDB.projeto_id == projeto_id).order_by(HipoteseDB.id).all()
     )
+
+
+@app.post("/mvps", response_model=MvpSaida, status_code=201, tags=["catalogo"])
+def criar_mvp(dados: MvpEntrada, db: Session = Depends(get_db)):
+    mvp = MvpDB(**dados.model_dump())
+    db.add(mvp)
+    db.commit()
+    return mvp
+
+
+@app.get("/mvps", response_model=list[MvpSaida], tags=["catalogo"])
+def listar_mvps(db: Session = Depends(get_db)):
+    # Filtro e busca acontecem na tela: o catálogo é pequeno e a resposta fica instantânea.
+    return db.query(MvpDB).order_by(MvpDB.criado_em.desc(), MvpDB.id.desc()).all()
