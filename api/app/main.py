@@ -4,6 +4,7 @@ Entidades do produto:
 - Projeto: um MVP que o studio está construindo para um cliente.
 - Hipotese: a hipótese de valor (Se / então / porque + métrica) de um projeto.
 - Mvp: um MVP já existente na empresa, cadastrado no catálogo para ser reaproveitado.
+- Decisao: uma decisão técnica do projeto, com status alterável (Não iniciada → Revisada).
 
 O contrato OpenAPI é gerado automaticamente pelo FastAPI em /docs e /openapi.json.
 """
@@ -72,6 +73,17 @@ class MvpDB(Base):
     status: Mapped[str] = mapped_column(String(40))
     stack: Mapped[str] = mapped_column(String(60))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+
+
+class DecisaoDB(Base):
+    __tablename__ = "decisoes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    titulo: Mapped[str] = mapped_column(String(200))
+    responsavel: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(20), default="Não iniciada")
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
 
 
 # ---------- Contrato (schemas de request/response) ----------
@@ -182,19 +194,59 @@ class MvpSaida(MvpBase):
     criado_em: datetime
 
 
+StatusDecisao = Literal["Não iniciada", "Pendente", "Decidida", "Revisada"]
+
+
+class DecisaoEntrada(BaseModel):
+    """Cadastro (DOC-003): só título e responsável; o status começa sempre em "Não iniciada"."""
+
+    titulo: str = Field(..., min_length=1, max_length=200, examples=["API em Python × padrão TypeScript da Paris"])
+    responsavel: str = Field(..., min_length=1, max_length=120, examples=["Casiane"])
+
+    @field_validator("titulo")
+    @classmethod
+    def titulo_com_letra_ou_numero(cls, valor: str) -> str:
+        return exigir_letra_ou_numero(valor, "O título da decisão precisa ter pelo menos uma letra ou número.")
+
+    @field_validator("responsavel")
+    @classmethod
+    def responsavel_preenchido(cls, valor: str) -> str:
+        valor = valor.strip()
+        if not valor:
+            raise ValueError("Campo obrigatório.")
+        return valor
+
+
+class DecisaoMudancaStatus(BaseModel):
+    """Qualquer status pode ir para qualquer outro, inclusive voltar atrás (DOC-003)."""
+
+    status: StatusDecisao
+
+
+class DecisaoSaida(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    titulo: str
+    responsavel: str
+    status: StatusDecisao
+    criado_em: datetime
+    atualizado_em: datetime
+
+
 # ---------- App ----------
 
 app = FastAPI(
     title="Paris Group Copilot API",
     version="0.1.0",
-    description="Backend do Paris Group Copilot: projetos, hipóteses de valor e catálogo de MVPs reaproveitáveis.",
+    description="Backend do Paris Group Copilot: projetos, hipóteses de valor, catálogo de MVPs e decisões técnicas.",
 )
 
 # As telas (Next.js) rodam em outra porta e chamam a API pelo navegador.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(","),
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Content-Type"],
 )
 
@@ -273,3 +325,29 @@ def criar_mvp(dados: MvpEntrada, db: Session = Depends(get_db)):
 def listar_mvps(db: Session = Depends(get_db)):
     # Filtro e busca acontecem na tela: o catálogo é pequeno e a resposta fica instantânea.
     return db.query(MvpDB).order_by(MvpDB.criado_em.desc(), MvpDB.id.desc()).all()
+
+
+@app.post("/decisoes", response_model=DecisaoSaida, status_code=201, tags=["decisoes"])
+def criar_decisao(dados: DecisaoEntrada, db: Session = Depends(get_db)):
+    decisao = DecisaoDB(**dados.model_dump())
+    db.add(decisao)
+    db.commit()
+    return decisao
+
+
+@app.get("/decisoes", response_model=list[DecisaoSaida], tags=["decisoes"])
+def listar_decisoes(db: Session = Depends(get_db)):
+    # Revisão da Casiane (CHORE-004): as decisões ajustadas por último aparecem primeiro.
+    return db.query(DecisaoDB).order_by(DecisaoDB.atualizado_em.desc(), DecisaoDB.id.desc()).all()
+
+
+@app.patch("/decisoes/{decisao_id}", response_model=DecisaoSaida, tags=["decisoes"])
+def mudar_status_decisao(decisao_id: int, dados: DecisaoMudancaStatus, db: Session = Depends(get_db)):
+    decisao = db.get(DecisaoDB, decisao_id)
+    if decisao is None:
+        raise HTTPException(status_code=404, detail="Decisão não encontrada")
+    if decisao.status != dados.status:
+        decisao.status = dados.status
+        decisao.atualizado_em = agora()  # data da última mudança (DOC-003)
+        db.commit()
+    return decisao
