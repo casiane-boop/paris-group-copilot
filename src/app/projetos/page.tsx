@@ -1,51 +1,28 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { ProjectList } from "@/components/ProjectList";
+import { api, type Projeto, type StatusProjeto } from "@/lib/api/client";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-
-const STATUS_OPCOES = ["Descoberta", "MVP", "Em teste", "Concluído"] as const;
-type Status = (typeof STATUS_OPCOES)[number];
-
-type Projeto = {
-  id: number;
-  nome: string;
-  responsavel: string;
-  status: Status;
-  criado_em: string;
-};
-
-const formatarData = (iso: string) =>
-  new Date(iso).toLocaleString("pt-BR", {
-    timeZone: "America/Sao_Paulo",
-    dateStyle: "short",
-    timeStyle: "short",
-  });
+// As opções vêm do contrato: se a API mudar a lista de status, o typecheck avisa aqui.
+const STATUS_OPCOES = ["Descoberta", "MVP", "Em teste", "Concluído"] as const satisfies readonly StatusProjeto[];
 
 // Revisão da Casiane (CHORE-001): o nome precisa ter pelo menos uma letra ou número.
 const temLetraOuNumero = (texto: string) => /[\p{L}\p{N}]/u.test(texto);
+
+async function buscarProjetos(): Promise<Projeto[]> {
+  const { data, error } = await api.GET("/projetos");
+  if (error || !data) throw new Error();
+  return data;
+}
 
 export default function ProjetosPage() {
   const [projetos, setProjetos] = useState<Projeto[]>([]);
   const [nome, setNome] = useState("");
   const [responsavel, setResponsavel] = useState("");
-  const [status, setStatus] = useState<Status | "">("");
+  const [status, setStatus] = useState<StatusProjeto | "">("");
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
-
-  async function buscarProjetos(): Promise<Projeto[]> {
-    const resposta = await fetch(`${API_URL}/projetos`);
-    if (!resposta.ok) throw new Error();
-    return resposta.json();
-  }
-
-  async function carregar() {
-    try {
-      setProjetos(await buscarProjetos());
-    } catch {
-      setErro("Não foi possível carregar os projetos. A API está ligada?");
-    }
-  }
 
   useEffect(() => {
     let ativo = true;
@@ -74,16 +51,14 @@ export default function ProjetosPage() {
     }
     setSalvando(true);
     try {
-      const resposta = await fetch(`${API_URL}/projetos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome: nome.trim(), responsavel: responsavel.trim(), status }),
+      const { error } = await api.POST("/projetos", {
+        body: { nome: nome.trim(), responsavel: responsavel.trim(), status },
       });
-      if (!resposta.ok) throw new Error();
+      if (error) throw new Error();
       setNome("");
       setResponsavel("");
       setStatus("");
-      await carregar();
+      setProjetos(await buscarProjetos());
     } catch {
       setErro("Não foi possível salvar o projeto.");
     } finally {
@@ -120,7 +95,12 @@ export default function ProjetosPage() {
 
         <label className="grid gap-1 text-sm">
           Status
-          <select className={campo} value={status} onChange={(e) => setStatus(e.target.value as Status)} required>
+          <select
+            className={campo}
+            value={status}
+            onChange={(e) => setStatus(e.target.value as StatusProjeto)}
+            required
+          >
             <option value="" disabled>
               Selecione…
             </option>
@@ -132,9 +112,7 @@ export default function ProjetosPage() {
           </select>
         </label>
 
-        <p className="text-sm text-zinc-500">
-          Data e hora de criação: preenchidas automaticamente ao salvar
-        </p>
+        <p className="text-sm text-zinc-500">Data e hora de criação: preenchidas automaticamente ao salvar</p>
 
         {erro && <p className="text-sm text-red-600">{erro}</p>}
 
@@ -149,32 +127,10 @@ export default function ProjetosPage() {
 
       <section className="mt-10">
         <h2 className="font-medium">Todos os projetos ({projetos.length})</h2>
-        {projetos.length === 0 ? (
-          <p className="mt-3 text-sm text-zinc-500">Nenhum projeto cadastrado ainda.</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
-                <tr>
-                  <th className="py-2 pr-4 font-medium">Nome do projeto</th>
-                  <th className="py-2 pr-4 font-medium">Responsável</th>
-                  <th className="py-2 pr-4 font-medium">Criado em</th>
-                  <th className="py-2 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {projetos.map((projeto) => (
-                  <tr key={projeto.id} className="border-b border-zinc-100 dark:border-zinc-900">
-                    <td className="py-2 pr-4">{projeto.nome}</td>
-                    <td className="py-2 pr-4">{projeto.responsavel}</td>
-                    <td className="py-2 pr-4">{formatarData(projeto.criado_em)}</td>
-                    <td className="py-2">{projeto.status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        {/* Decisão da Casiane (Módulo 3): cartões no lugar da tabela. */}
+        <div className="mt-3">
+          <ProjectList projetos={projetos} />
+        </div>
       </section>
     </main>
   );
